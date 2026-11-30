@@ -519,11 +519,32 @@ for file in sorted(PUBLIC.glob("videos/*/index.html")):
 
     title = plain_text(heading.group(1)).lower() if heading else ""
 
-    selected_photos = []
+        selected_photos = []
 
-    for keyword, photos in photo_library.items():
-        if keyword in title:
-            selected_photos.extend(photos)
+    # Prioritize specific project photographs
+    project_keywords = ["flowserve", "rdu", "amazon", "costco"]
+
+    for keyword in project_keywords:
+        if re.search(r"\b" + re.escape(keyword) + r"\b", title):
+            selected_photos.extend(photo_library.get(keyword, []))
+
+    # Use educational photographs if no specific project matches
+    if not selected_photos:
+        for keyword, photos in photo_library.items():
+            if keyword not in project_keywords and keyword in title:
+                selected_photos.extend(photos)
+
+    # Remove duplicates and unavailable photographs
+    selected_photos = list(dict.fromkeys(selected_photos))
+    selected_photos = [
+        (filename, alt_text)
+        for filename, alt_text in selected_photos
+        if (image_dir / filename).is_file()
+    ]
+
+    # Limit each article to two photographs
+    selected_photos = selected_photos[:2]
+
 
     photo_blocks = []
 
