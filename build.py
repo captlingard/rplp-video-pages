@@ -519,7 +519,7 @@ for file in sorted(PUBLIC.glob("videos/*/index.html")):
 
     title = plain_text(heading.group(1)).lower() if heading else ""
 
-        selected_photos = []
+    selected_photos = []
 
     # Prioritize specific project photographs
     project_keywords = ["flowserve", "rdu", "amazon", "costco"]
@@ -542,7 +542,7 @@ for file in sorted(PUBLIC.glob("videos/*/index.html")):
         if (image_dir / filename).is_file()
     ]
 
-        # Use authentic company photographs when no specific match exists
+    # Use authentic company photographs when no specific match exists
     if not selected_photos:
         fallback_photos = [
             (
