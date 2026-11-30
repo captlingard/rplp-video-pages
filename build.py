@@ -427,14 +427,83 @@ photo_library = {
     "flowserve": [
         (
             "DavidWithLinelaserFlowserve.jpg",
-            "Parking lot striping equipment at the Flowserve project in Raleigh, NC"
+            "Laser-guided parking lot striping equipment at the Flowserve project in Raleigh, NC"
         ),
         (
             "FlowserveADA_finished.jpg",
-            "Completed accessible parking markings at the Flowserve project in Raleigh, NC"
+            "Completed accessible parking spaces and access aisles at Flowserve in Raleigh, NC"
+        )
+    ],
+    "rdu": [
+        (
+            "David_Graco3400_RDU.jpg",
+            "Professional pavement marking equipment at Raleigh-Durham International Airport"
+        ),
+        (
+            "David_With_Bensink_RDU.jpg",
+            "Raleigh Parking Lot Painting crew equipment at RDU Airport"
+        )
+    ],
+    "amazon": [
+        (
+            "Amazon500s_2.png",
+            "Raleigh Parking Lot Painting project at an Amazon facility"
+        )
+    ],
+    "costco": [
+        (
+            "CostcoStart-scaled.jpg",
+            "Beginning a Raleigh Parking Lot Painting project at Costco"
+        ),
+        (
+            "CostcoTAZ2_800x.jpg",
+            "Parking lot painting project at Costco"
+        )
+    ],
+    "crosswalk": [
+        (
+            "David_Jeremy_Crosswalk1.jpg",
+            "Raleigh Parking Lot Painting crew working on pedestrian crosswalk markings"
+        ),
+        (
+            "David_Jeremy_Crosswalk2.jpg",
+            "Professional pedestrian crosswalk pavement marking project"
+        )
+    ],
+    "laser": [
+        (
+            "CornerLaser_2.jpg",
+            "Laser equipment used for pavement marking layout"
+        )
+    ],
+    "stencil": [
+        (
+            "Stencils_In_Progress.jpg",
+            "Professional pavement marking stencil work in progress"
+        )
+    ],
+    "layout": [
+        (
+            "Measuring-scaled.jpg",
+            "Measuring pavement for parking lot marking layout"
+        ),
+        (
+            "SnapLine-scaled.jpg",
+            "Layout preparation for parking lot line striping"
+        )
+    ],
+    "practical guide": [
+        (
+            "David_Graco_cropped.jpg",
+            "Professional Graco parking lot striping equipment"
+        ),
+        (
+            "The Crew.jpg",
+            "The family-owned Raleigh Parking Lot Painting crew"
         )
     ]
 }
+
 
 for file in sorted(PUBLIC.glob("videos/*/index.html")):
     content = file.read_text(encoding="utf-8")
