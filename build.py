@@ -505,70 +505,71 @@ photo_library = {
 }
 
 
+# Explicit assignments for the four established articles, then automatic matching.
+photo_library["ada"] = [("ADA_Space_ECR_Raleigh-scaled.jpg", "Example of accessible parking pavement markings in Raleigh")]
+photo_library["crew"] = photo_library["practical guide"]
+photo_library["coca-cola"] = [("DavidLaser_Coca-Cola_forAI.jpg", "Laser-guided pavement marking work at Coca-Cola"), ("David_Jeremy_Coca-ColaTruck_cropped.jpg", "RPLP crew at a Coca-Cola facility")]
+photo_library["airport"] = photo_library["rdu"] + [("DavidTarmac_1.png", "Pavement marking work on an airport tarmac"), ("DavidTarmac_2.png", "Airport pavement marking work in progress")]
+photo_library["preparation"] = [("JeremyHydraulicBroom.jpg", "Hydraulic broom used for pavement preparation"), ("DavidSweepingFlipped.png", "Pavement sweeping before marking")]
+photo_library["numbers"] = [("MoreNumbers.jpg", "Example of pavement number markings")]
+photo_library["curb"] = [("Navy_David_Curb-scaled.jpg", "Crew member painting a curb")]
+photo_library["equipment"] = [("David_Graco_cropped.jpg", "Professional Graco parking lot striping equipment"), ("CornerLaser_2.jpg", "Laser equipment used for pavement marking layout")]
+
+from collections import Counter
+from hashlib import sha256
+usage = Counter()
+project_keywords = ["flowserve", "rdu", "airport", "amazon", "costco", "coca-cola"]
+subject_keywords = ["ada", "crosswalk", "laser", "stencil", "layout", "preparation", "numbers", "curb", "equipment", "crew"]
+
+def matches(keyword, text):
+    return bool(re.search(r"\b" + re.escape(keyword) + r"\b", text))
+
+def choose_photos(title, body, video_id):
+    title = title.lower()
+    body = body.lower()
+    selected = []
+    def add(photos, illustrative=False, rotate=False):
+        if rotate:
+            photos = sorted(photos, key=lambda item: (usage[item[0]], sha256((video_id + item[0]).encode()).hexdigest()))
+        for filename, alt in photos:
+            if len(selected) >= 2:
+                break
+            if (image_dir / filename).is_file() and filename not in [x[0] for x in selected]:
+                selected.append((filename, alt, illustrative))
+                usage[filename] += 1
+    if "clayton baptist" in title:
+        add(photo_library["ada"] + photo_library["layout"], True)
+    elif "practical guide" in title:
+        add(photo_library["practical guide"], True)
+    elif "parking lot striping excellence" in title:
+        add(photo_library["rdu"])
+    else:
+        for keyword in project_keywords:
+            if matches(keyword, title):
+                add(photo_library[keyword])
+        # Body-only mentions are useful signals, not proof of the depicted job.
+        for keyword in project_keywords:
+            if matches(keyword, body):
+                add(photo_library[keyword], True, True)
+        relevant = [photo for keyword in subject_keywords if matches(keyword, title + " " + body) for photo in photo_library[keyword]]
+        add(relevant, True, True)
+    fallback = list(dict.fromkeys(photo for photos in photo_library.values() for photo in photos))
+    add(fallback, True, True)
+    return selected
+
 for file in sorted(PUBLIC.glob("videos/*/index.html")):
     content = file.read_text(encoding="utf-8")
-
     if "<!-- RPLP project photographs -->" in content:
         continue
-
-    heading = re.search(
-        r"<h1\b[^>]*>(.*?)</h1>",
-        content,
-        re.IGNORECASE | re.DOTALL
-    )
-
-    title = plain_text(heading.group(1)).lower() if heading else ""
-
-    selected_photos = []
-
-    # Prioritize specific project photographs
-    project_keywords = ["flowserve", "rdu", "amazon", "costco"]
-
-    for keyword in project_keywords:
-        if re.search(r"\b" + re.escape(keyword) + r"\b", title):
-            selected_photos.extend(photo_library.get(keyword, []))
-
-    # Use educational photographs if no specific project matches
-    if not selected_photos:
-        for keyword, photos in photo_library.items():
-            if keyword not in project_keywords and keyword in title:
-                selected_photos.extend(photos)
-
-    # Remove duplicates and unavailable photographs
-    selected_photos = list(dict.fromkeys(selected_photos))
-    selected_photos = [
-        (filename, alt_text)
-        for filename, alt_text in selected_photos
-        if (image_dir / filename).is_file()
-    ]
-
-    # Use authentic company photographs when no specific match exists
-    if not selected_photos:
-        fallback_photos = [
-            (
-                "David_Graco_cropped.jpg",
-                "Example of professional Graco striping equipment used by Raleigh Parking Lot Painting LLC"
-            ),
-            (
-                "The Crew.jpg",
-                "Meet the family-owned Raleigh Parking Lot Painting crew"
-            )
-        ]
-
-        selected_photos = [
-            (filename, alt_text)
-            for filename, alt_text in fallback_photos
-            if (image_dir / filename).is_file()
-        ]
-
-    # Limit each article to two photographs
-    selected_photos = selected_photos[:2]
-
-
+    heading = re.search(r"<h1\b[^>]*>(.*?)</h1>", content, re.IGNORECASE | re.DOTALL)
+    title = plain_text(heading.group(1)) if heading else ""
+    article_match = re.search(r"<article\b[^>]*>(.*?)</article>", content, re.IGNORECASE | re.DOTALL)
+    body = plain_text(article_match.group(1)) if article_match else plain_text(content)
+    selected_photos = choose_photos(title, body, file.parent.name)
 
     photo_blocks = []
 
-    for filename, alt_text in selected_photos:
+    for filename, alt_text, illustrative in selected_photos:
         if not (image_dir / filename).is_file():
             continue
 
@@ -581,7 +582,7 @@ for file in sorted(PUBLIC.glob("videos/*/index.html")):
         style="width:100%;max-width:850px;height:auto;border-radius:8px;"
     >
     <figcaption style="font-size:14px;color:#555;margin-top:8px;">
-        {escape(alt_text)}
+        {escape(alt_text)}{ " — Illustrative company photograph; not necessarily taken at this project." if illustrative else ""}
     </figcaption>
 </figure>
 """)
