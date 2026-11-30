@@ -542,8 +542,28 @@ for file in sorted(PUBLIC.glob("videos/*/index.html")):
         if (image_dir / filename).is_file()
     ]
 
+        # Use authentic company photographs when no specific match exists
+    if not selected_photos:
+        fallback_photos = [
+            (
+                "David_Graco_cropped.jpg",
+                "Example of professional Graco striping equipment used by Raleigh Parking Lot Painting LLC"
+            ),
+            (
+                "The Crew.jpg",
+                "Meet the family-owned Raleigh Parking Lot Painting crew"
+            )
+        ]
+
+        selected_photos = [
+            (filename, alt_text)
+            for filename, alt_text in fallback_photos
+            if (image_dir / filename).is_file()
+        ]
+
     # Limit each article to two photographs
     selected_photos = selected_photos[:2]
+
 
 
     photo_blocks = []
