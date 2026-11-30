@@ -419,3 +419,91 @@ for photo in Path(".").iterdir():
         image_count += 1
 
 print(f"Published {image_count} RPLP photographs.")
+
+
+# Automatically insert relevant RPLP project photographs
+
+photo_library = {
+    "flowserve": [
+        (
+            "DavidWithLinelaserFlowserve.jpg",
+            "Parking lot striping equipment at the Flowserve project in Raleigh, NC"
+        ),
+        (
+            "FlowserveADA_finished.jpg",
+            "Completed accessible parking markings at the Flowserve project in Raleigh, NC"
+        )
+    ]
+}
+
+for file in sorted(PUBLIC.glob("videos/*/index.html")):
+    content = file.read_text(encoding="utf-8")
+
+    if "<!-- RPLP project photographs -->" in content:
+        continue
+
+    heading = re.search(
+        r"<h1\b[^>]*>(.*?)</h1>",
+        content,
+        re.IGNORECASE | re.DOTALL
+    )
+
+    title = plain_text(heading.group(1)).lower() if heading else ""
+
+    selected_photos = []
+
+    for keyword, photos in photo_library.items():
+        if keyword in title:
+            selected_photos.extend(photos)
+
+    photo_blocks = []
+
+    for filename, alt_text in selected_photos:
+        if not (image_dir / filename).is_file():
+            continue
+
+        photo_blocks.append(f"""
+<figure style="margin:30px 0;text-align:center;">
+    <img
+        src="/images/{quote(filename)}"
+        alt="{escape(alt_text)}"
+        loading="lazy"
+        style="width:100%;max-width:850px;height:auto;border-radius:8px;"
+    >
+    <figcaption style="font-size:14px;color:#555;margin-top:8px;">
+        {escape(alt_text)}
+    </figcaption>
+</figure>
+""")
+
+    if not photo_blocks:
+        continue
+
+    sections = list(re.finditer(
+        r"<h2\b[^>]*>",
+        content,
+        re.IGNORECASE
+    ))
+
+    if not sections:
+        continue
+
+    insertions = []
+
+    for index, block in enumerate(photo_blocks):
+        position = sections[min(index * 2, len(sections) - 1)].start()
+        insertions.append((position, block))
+
+    for position, block in reversed(insertions):
+        content = content[:position] + block + content[position:]
+
+    content = content.replace(
+        "</article>",
+        "<!-- RPLP project photographs -->\n</article>",
+        1
+    )
+
+    file.write_text(content, encoding="utf-8")
+    print(f"Inserted project photographs: {file.parent.name}")
+
+print("RPLP project photograph insertion complete.")
