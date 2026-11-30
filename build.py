@@ -24,7 +24,25 @@ for file in sorted(PUBLIC.glob("videos/*/index.html")):
     articles.append((title, url))
 
 links = "\n".join(
-    f'<li><a href="{url}">{escape(title)}</a></li>'
+    f"""
+    <article class="project-card">
+        <a href="{url}">
+            <img
+                src="https://i.ytimg.com/vi/{url.strip('/').split('/')[-1]}/hqdefault.jpg"
+                alt="{escape(title)} - video thumbnail"
+                loading="lazy"
+                width="480"
+                height="360"
+            >
+        </a>
+        <div class="card-content">
+            <h3><a href="{url}">{escape(title)}</a></h3>
+            <a class="project-button" href="{url}">
+                View Project &amp; Video
+            </a>
+        </div>
+    </article>
+    """
     for title, url in articles
 )
 
@@ -45,7 +63,7 @@ body {{
     line-height: 1.7;
 }}
 header {{
-    background: #172b40;
+    background: linear-gradient(135deg, #0959d2, #0074ff);
     color: white;
     padding: 40px 20px;
     text-align: center;
@@ -58,7 +76,64 @@ main {{
     border-radius: 8px;
 }}
 a {{ color: #155da4; }}
-li {{ margin-bottom: 18px; }}
+.project-grid {{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin: 30px 0;
+}}
+.project-card {{
+    background: white;
+    border: 1px solid #dce3eb;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+}}
+.project-card:hover {{
+    transform: translateY(-4px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+}}
+.project-card img {{
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}}
+.card-content {{
+    padding: 20px;
+}}
+.card-content h3 {{
+    margin: 0 0 18px;
+    font-size: 20px;
+    line-height: 1.4;
+}}
+.card-content h3 a {{
+    color: #0959d2;
+    text-decoration: none;
+}}
+.project-button {{
+    display: inline-block;
+    background: #0959d2;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+}}
+.project-button:hover {{
+    background: #0648ad;
+}}
+@media (max-width: 600px) {{
+    .project-grid {{
+        grid-template-columns: 1fr;
+    }}
+    main {{
+        margin: 12px;
+        padding: 18px;
+    }}
+}}
 footer {{
     text-align: center;
     padding: 25px;
@@ -74,9 +149,9 @@ footer {{
 <main>
 <h2>Parking Lot Striping Projects and Resources</h2>
 <p>Explore our parking lot painting videos, pavement marking projects and educational articles for commercial property managers throughout the Raleigh-Durham Triangle.</p>
-<ul>
+<div class="project-grid">
 {links}
-</ul>
+</div>
 <p><a href="{COMPANY_URL}">Visit Our Official Website</a></p>
 </main>
 <footer>
@@ -192,7 +267,7 @@ body {{
     line-height: 1.75;
 }}
 header {{
-    background: #172b40;
+    background: linear-gradient(135deg, #0959d2, #0074ff);
     color: white;
     text-align: center;
     padding: 40px 20px;
@@ -249,7 +324,7 @@ img {{
     text-align: center;
 }}
 footer {{
-    background: #172b40;
+    background: linear-gradient(135deg, #0959d2, #0074ff);
     color: white;
     text-align: center;
     padding: 30px 20px;
