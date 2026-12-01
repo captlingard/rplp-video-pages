@@ -437,7 +437,7 @@ project_groups = {
     "amazon": ("amazon",),
     "costco": ("costco",),
     "coca cola": ("coca cola",),
-    "clayton baptist": ("clayton baptist", "clayton"),
+    "piney grove baptist": ("piney grove baptist", "clayton baptist"),
     "east coast construction": ("east coast construction",),
     "deliverance": ("deliverance",),
     "haven house": ("haven house",),
@@ -450,6 +450,9 @@ photos = sorted(p for p in image_dir.iterdir() if p.is_file() and p.suffix.lower
 
 def contains(text, phrase):
     return " " + phrase + " " in " " + text + " "
+
+catalog_path = Path("photo_catalog.json")
+catalog = json.loads(catalog_path.read_text(encoding="utf-8")) if catalog_path.is_file() else {}
 
 def describe(photo):
     labels = {
@@ -477,7 +480,7 @@ def choose_photos(title, file):
         if "flowserve" in keys:
             preferred = ["David-linelazer-flowserve.jpg", "flowserve-ada-finished.jpg"]
             candidates.sort(key=lambda p: (p.name.lower() not in [n.lower() for n in preferred], p.name.lower()))
-    return [(p.name, describe(p), describe(p)) for p in candidates[:2]]
+    return [(p.name, catalog.get(p.name, {}).get("alt", describe(p)), catalog.get(p.name, {}).get("caption", describe(p))) for p in candidates[:2]]
 
 for file in sorted(PUBLIC.glob("videos/*/index.html")):
     content = file.read_text(encoding="utf-8")
