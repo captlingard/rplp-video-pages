@@ -143,8 +143,8 @@ footer {{
 <body>
 <header>
 <h1>Raleigh Parking Lot Painting LLC</h1>
-<p>Professional Parking Lot Striping Since 1985</p>
-<p>Dedicated to Quality, Built on Family, Focused on Your Business.</p>
+<p>Professional Parking Lot Striping</p>
+<p>A Raleigh Family Business Since 1985</p>
 </header>
 <main>
 <h2>Parking Lot Striping Projects and Resources</h2>
@@ -388,8 +388,8 @@ footer a {{
 </main>
 
 <footer>
-<p>Raleigh Parking Lot Painting LLC | Family-run since 1985</p>
-<p>Dedicated to Quality, Built on Family, Focused on Your Business.</p>
+<p>Professional Parking Lot Striping</p>
+<p>A Raleigh Family Business Since 1985</p>
 <a href="{COMPANY_URL}">Official Company Website</a>
 </footer>
 
