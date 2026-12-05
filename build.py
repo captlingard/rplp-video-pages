@@ -7,6 +7,9 @@ PUBLIC = Path("public")
 BASE_URL = "https://rplp-projects.netlify.app"
 COMPANY_URL = "https://raleighparkinglotpainting.com/"
 
+BUSINESS_PROFILE_URL = 'https://chatgpt.com/maps/lbe1_KQ6oocNdLdGyQsBR_4mkWH4s?share_id=49f4e530-7db5-461a-97c3-461d10156ff9'
+BUSINESS_PROFILE_LINK = f'<p><a href="{escape(BUSINESS_PROFILE_URL)}">View Our Business Profile on ChatGPT</a></p>'
+
 articles = []
 
 for file in sorted(PUBLIC.glob("videos/*/index.html")):
@@ -143,8 +146,8 @@ footer {{
 <body>
 <header>
 <h1>Raleigh Parking Lot Painting LLC</h1>
-<p>Professional Parking Lot Striping Since 1985</p>
-<p>Dedicated to Quality, Built on Family, Focused on Your Business.</p>
+<p>Professional Parking Lot Striping</p>
+<p>Raleigh Family Business Since 1985</p>
 </header>
 <main>
 <h2>Parking Lot Striping Projects and Resources</h2>
@@ -156,6 +159,7 @@ footer {{
 </main>
 <footer>
 Raleigh Parking Lot Painting LLC | Family-run since 1985
+{BUSINESS_PROFILE_LINK}
 </footer>
 </body>
 </html>
@@ -388,9 +392,10 @@ footer a {{
 </main>
 
 <footer>
-<p>Raleigh Parking Lot Painting LLC | Family-run since 1985</p>
-<p>Dedicated to Quality, Built on Family, Focused on Your Business.</p>
+<p>Professional Parking Lot Striping</p>
+<p>Raleigh Family Business Since 1985</p>
 <a href="{COMPANY_URL}">Official Company Website</a>
+{BUSINESS_PROFILE_LINK}
 </footer>
 
 </body>
@@ -437,7 +442,7 @@ project_groups = {
     "amazon": ("amazon",),
     "costco": ("costco",),
     "coca cola": ("coca cola",),
-    "clayton baptist": ("clayton baptist", "clayton"),
+    "piney grove baptist": ("piney grove baptist", "clayton baptist"),
     "east coast construction": ("east coast construction",),
     "deliverance": ("deliverance",),
     "haven house": ("haven house",),
@@ -450,6 +455,9 @@ photos = sorted(p for p in image_dir.iterdir() if p.is_file() and p.suffix.lower
 
 def contains(text, phrase):
     return " " + phrase + " " in " " + text + " "
+
+catalog_path = Path("photo_catalog.json")
+catalog = json.loads(catalog_path.read_text(encoding="utf-8")) if catalog_path.is_file() else {}
 
 def describe(photo):
     labels = {
@@ -474,10 +482,23 @@ def choose_photos(title, file):
         if "parking lot striping excellence" in title:
             keys = ["rdu"]
         candidates = [p for p in photos if any(contains(normalized(p.stem), alias) for key in keys for alias in project_groups[key])]
+        # General ADA educational pages may use labeled examples from other jobs.
+        # Named projects retain their own project-specific selection.
+        if not keys and any(contains(title, term) for term in
+                            ("ada", "accessible parking", "accessibility")):
+            preferred = ["ADA-access-Link-Group.jpg",
+                         "new-ada-space-access-aisle-east-coast-construction.jpg"]
+            candidates = [p for p in photos if p.name in catalog and
+                          any(contains(normalized(p.stem + " " + catalog[p.name].get("alt", "")), term)
+                              for term in ("ada", "accessible parking", "access aisle"))]
+            candidates.sort(key=lambda p: (preferred.index(p.name) if p.name in preferred else len(preferred), p.name.lower()))
+            return [(p.name, catalog[p.name].get("alt", describe(p)),
+                     catalog[p.name].get("caption", describe(p)) + " (example of our work)")
+                    for p in candidates[:2]]
         if "flowserve" in keys:
             preferred = ["David-linelazer-flowserve.jpg", "flowserve-ada-finished.jpg"]
             candidates.sort(key=lambda p: (p.name.lower() not in [n.lower() for n in preferred], p.name.lower()))
-    return [(p.name, describe(p), describe(p)) for p in candidates[:2]]
+    return [(p.name, catalog.get(p.name, {}).get("alt", describe(p)), catalog.get(p.name, {}).get("caption", describe(p))) for p in candidates[:2]]
 
 for file in sorted(PUBLIC.glob("videos/*/index.html")):
     content = file.read_text(encoding="utf-8")
@@ -514,3 +535,17 @@ for file in sorted(PUBLIC.glob("videos/*/index.html")):
     print(f"Inserted project photographs: {file.parent.name}")
 
 print("RPLP project photograph insertion complete.")
+
+# Update existing article footers without rebuilding article content.
+for file in sorted(PUBLIC.glob("videos/*/index.html")):
+    content = file.read_text(encoding="utf-8")
+    def update_footer(match):
+        footer = match.group(0)
+        footer = footer.replace("A Raleigh Family Business Since 1985", "Raleigh Family Business Since 1985")
+        footer = footer.replace("Dedicated to Quality, Built on Family, Focused on Your Business.", "Raleigh Family Business Since 1985")
+        if BUSINESS_PROFILE_URL not in unescape(footer):
+            footer = re.sub(r"</footer>", lambda _: BUSINESS_PROFILE_LINK + "\n</footer>", footer, count=1, flags=re.IGNORECASE)
+        return footer
+    updated = re.sub(r"<footer\b[^>]*>.*?</footer>", update_footer, content, count=1, flags=re.IGNORECASE | re.DOTALL)
+    if updated != content:
+        file.write_text(updated, encoding="utf-8")
