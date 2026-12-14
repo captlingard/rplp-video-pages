@@ -474,6 +474,7 @@ def choose_photos(title, file):
         entries = json.loads(override.read_text(encoding="utf-8"))
         return [(entry["filename"], entry["alt"], entry.get("caption", entry["alt"])) for entry in entries]
     title = normalized(title)
+    keys = []
     if "practical guide" in title:
         preferred = ["parking-lot-striping-equipment.jpg", "lot-striping-crew.jpg"]
         candidates = [image_dir / name for name in preferred if (image_dir / name).is_file()]
@@ -498,6 +499,23 @@ def choose_photos(title, file):
         if "flowserve" in keys:
             preferred = ["David-linelazer-flowserve.jpg", "flowserve-ada-finished.jpg"]
             candidates.sort(key=lambda p: (p.name.lower() not in [n.lower() for n in preferred], p.name.lower()))
+    # Educational articles without a named project use authentic catalog examples.
+    # Never substitute unrelated photos for a recognized named project.
+    if not candidates and not keys:
+        restriping = any(term in title.split() for term in ("restripe", "restriping", "repaint", "repainting", "restriped"))
+        preferred = (["restriping-spaces-JMEdwards-jewelers.jpg",
+                      "david-restriping-parking-deck.jpg"] if restriping else [])
+        preferred += ["line-striping-costco-lot.jpg",
+                      "lot-striping-finished-east-coast-construction.jpg",
+                      "lot-striping-haven-house-1.jpg",
+                      "parking-lot-striping-equipment.jpg"]
+        eligible = [p for p in photos if p.name in catalog and
+                    (p.name in preferred or any(contains(normalized(p.stem + " " + catalog[p.name].get("alt", "")), term)
+                     for term in ("parking lot striping", "parking lot line striping", "parking spaces", "restriping", "parking lot line markings")))]
+        eligible.sort(key=lambda p: (preferred.index(p.name) if p.name in preferred else len(preferred), p.name.lower()))
+        return [(p.name, catalog[p.name].get("alt", describe(p)),
+                 catalog[p.name].get("caption", describe(p)) + " (example of our work)")
+                for p in eligible[:2]]
     return [(p.name, catalog.get(p.name, {}).get("alt", describe(p)), catalog.get(p.name, {}).get("caption", describe(p))) for p in candidates[:2]]
 
 for file in sorted(PUBLIC.glob("videos/*/index.html")):
